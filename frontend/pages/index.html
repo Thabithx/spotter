@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Spotter</title>
+
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+
+  <div id="header"></div>
+  <div id="hero"></div>
+  <div id="categories"></div>
+  <div id="featured"></div>
+
+  <section class="container py-5">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+        <div class="community">
+          <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80" 
+               alt="Community avatar" 
+               class="img-fluid rounded-circle avatar">
+          <div>
+            <h5 class="mb-1">Community Highlight: Maya</h5>
+            <p class="muted mb-1">Top contributor · 128 spots shared · 3.2k likes</p>
+            <div class="d-flex gap-2">
+              <a class="btn btn-outline-primary btn-sm" href="#">View profile</a>
+              <a class="btn btn-outline-success btn-sm" href="#">Message</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="insights" class="container py-5">
+    <div class="row gy-4">
+        <div>
+          <h5 class="mb-2">Top Rated This Month</h5>
+          <p class="muted">Spots with the highest average ratings from recent visitors.</p>
+          <div class="table-responsive">
+            <table class="table table-striped align-middle">
+              <thead>
+                <tr>
+                  <th>Spot</th>
+                  <th>Category</th>
+                  <th class="text-end">Rating</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      <div class="col-12">
+        <div class="panel">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <h5 class="mb-0">Category Insights</h5>
+              <p class="muted mb-0">Activity & growth across categories.</p>
+            </div>
+            <div><a class="btn btn-sm btn-outline-primary" href="#">View full report</a></div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>New Spots</th>
+                  <th>Avg Rating</th>
+                  <th>Top Spot</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Cafes</td>
+                  <td>12</td>
+                  <td>4.6</td>
+                  <td>Secret Brew</td>
+                </tr>
+                <tr>
+                  <td>Study Spots</td>
+                  <td>7</td>
+                  <td>4.5</td>
+                  <td>Quiet Corner</td>
+                </tr>
+                <tr>
+                  <td>Viewpoints</td>
+                  <td>4</td>
+                  <td>4.7</td>
+                  <td>High Cliff</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+ <section style="
+  height: 110vh; 
+  background-image: url('https://images.pexels.com/photos/6261516/pexels-photo-6261516.jpeg'); 
+  background-size: cover; 
+  background-position: center; 
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: flex-start;  /* align to top */
+  justify-content: center;  /* horizontally center */
+  padding-top: 80px;        /* space from top */
+  text-align: center;
+">
+  <div class="cta-container p-5 rounded-4 shadow-sm">
+    <h2 class="fw-semibold mb-3 hero-title">Found a hidden spot?</h2>
+    <p class="hero-text mb-4">
+      Share it with the Spotter community. Help others discover the most cozy spots that people have never been to.
+    </p>
+    <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+      <a href="/addspot" class="btn btn-hero">Add Spot</a>
+      <a href="#guidelines" class="btn btn-hero">How it works</a>
+    </div>
+  </div>
+
+</section>
+
+
+  <div id="footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>

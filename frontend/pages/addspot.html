@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<link rel="stylesheet" href="addspot.css">
+  <!-- Meta and linking external resources -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Add Spot — Step-by-step Form</title>
+
+  <!-- Bootstrap CSS (for responsive layout, form styling, buttons, etc.) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!--  Custom CSS file (your own styling for colors, transitions, etc.) -->
+  <link rel="stylesheet" href="../css/addspot.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+
+<body>
+  <div id="header"></div>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="center-panel" role="main">
+
+    <!-- Page Header and Progress Indicator -->
+    <div class="d-flex align-items-center">
+      <!-- Section title -->
+      <h2 class="section-title mb-0">Add New Spot
+        <!-- Step badge dynamically updates (Step 1/3, Step 2/3, etc.) -->
+        <span class="step-badge ms-auto" id="stepBadge">Step 1 / 3</span>
+      </h2>
+    </div>
+
+    <!-- Thin progress bar under the title -->
+    <div class="title-progress" aria-hidden="true">
+      <div class="bar" id="titleProgress"></div>
+    </div>
+
+    <!-- MULTI-STEP FORM -->
+    <form id="multiStepForm" novalidate>
+      <!-- Each `.form-step` represents ONE PAGE (Step 1, Step 2, Step 3) -->
+
+      <!-- 🔹 STEP 1: Basic Spot Info -->
+      <div class="form-step active" data-step="1">
+        <!-- Each input uses Bootstrap form classes (form-control, form-label, etc.) -->
+        <div class="mb-4">
+          <label class="form-label">Spot Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="spotName" name="spotName" placeholder="Example: Fusion Coffee Bar" required>
+          <div class="invalid-feedback">Please enter the spot name.</div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Spot Location <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="location" name="location" placeholder="Example: Colombo, Sri Lanka" required>
+          <div class="invalid-feedback">Please enter the location.</div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Category <span class="text-danger">*</span></label>
+          <select class="form-select" id="category" name="category" required>
+            <option value="">Choose category...</option>
+            <option value="restaurant">Restaurant / Café</option>
+            <option value="park">Park / Nature</option>
+            <option value="shopping">Shopping</option>
+            <option value="entertainment">Entertainment</option>
+            <option value="landmark">Landmark / Historic Site</option>
+            <option value="other">Other</option>
+          </select>
+          <div class="invalid-feedback">Please select a category.</div>
+        </div>
+      </div>
+
+      <!-- 🔹 STEP 2: Ratings & Features -->
+      <div class="form-step" data-step="2">
+        <div class="mb-4">
+          <label class="form-label">How would you rate this spot?</label>
+          <div class="range-wrap">
+            <!-- HTML range input for rating -->
+            <input type="range" min="0" max="100" value="70" id="ratingRange" name="rating">
+            <div class="range-labels">
+              <span>Needs improvement</span>
+              <span>Excellent</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">What type of experience does this spot offer?</label>
+          <!-- ✅ Bootstrap form-check for checkbox groups -->
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" value="food" id="food" name="features">
+            <label class="form-check-label" for="food">Food & Drinks</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" value="relax" id="relax" name="features">
+            <label class="form-check-label" for="relax">Relaxation</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" value="photo" id="photo" name="features">
+            <label class="form-check-label" for="photo">Photography</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" value="social" id="social" name="features">
+            <label class="form-check-label" for="social">Social Hangout</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 🔹 STEP 3: Description -->
+      <div class="form-step" data-step="3">
+        <div class="mb-4">
+          <label class="form-label">Spot Title / Highlight <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="spotTitle" name="spotTitle" placeholder="Example: The best rooftop coffee spot" required>
+          <div class="invalid-feedback">Please add a short title.</div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Short Description <span class="text-danger">*</span></label>
+          <textarea class="form-control" id="description" name="description" rows="4" placeholder="Describe what makes this spot special..." required></textarea>
+          <div class="invalid-feedback">Please add a description.</div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Upload Spot Image</label>
+          <input type="file" class="form-control" id="spotImage" name="spotImage" accept="image/*">
+        </div>
+      </div>
+
+      <!-- 🔹 STEP NAVIGATION BUTTONS -->
+      <div class="step-buttons">
+        <!-- Previous button (hidden on Step 1) -->
+        <button type="button" class="btn btn-outline-secondary" id="prevBtn" style="display:none;">← Previous</button>
+        
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <!-- Step progress text (updates using jQuery) -->
+          <div id="progressText" class="me-2 text-muted">Step 1 of 3</div>
+
+          <!-- Next button -->
+          <button type="button" id="nextBtn" class="btn btn-primary">Next step</button>
+
+          <!-- Submit button (only visible on Step 3) -->
+          <button type="submit" id="submitBtn" class="btn btn-success" style="display:none;">Submit Spot</button>
+        </div>
+      </div>
+    </form>
+  </main>
+  <div id="footer"></div>
+
+  <!-- ✅ jQuery + Bootstrap JS -->
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- ✅ CUSTOM jQuery SCRIPT -->
+  <script>
+    // jQuery shorthand for document.ready — runs after DOM loads
+    $(function(){
+
+      // Store form, steps, and initial state
+      const $form = $('#multiStepForm');
+      const $steps = $('.form-step');
+      const totalSteps = $steps.length;
+      let currentStep = 1;
+
+      /* -------------------------------
+         Function: updateUI()
+         ✅ Controls which "page" (form-step) is visible.
+         ✅ Updates progress bar, buttons, and labels.
+      ------------------------------- */
+      const updateUI = () => {
+        // Loop through each step and toggle "active" class
+        $steps.each(function(){
+          const step = Number($(this).data('step'));
+          $(this).toggleClass('active', step === currentStep);
+        });
+
+        // Show/hide navigation buttons based on current step
+        $('#prevBtn').toggle(currentStep > 1);
+        $('#nextBtn').toggle(currentStep < totalSteps);
+        $('#submitBtn').toggle(currentStep === totalSteps);
+
+        // Update badges and progress text
+        $('#stepBadge').text(`Step ${currentStep} / ${totalSteps}`);
+        $('#progressText').text(`Step ${currentStep} of ${totalSteps}`);
+
+        // Update the top progress bar width (0% → 100%)
+        $('#titleProgress').css('width', ((currentStep - 1) / (totalSteps - 1) * 100) + '%');
+      };
+
+      /* -------------------------------
+         Function: validateCurrentStep()
+         ✅ Uses HTML5 validation to check required fields.
+         ✅ Adds or removes Bootstrap's "is-invalid" class.
+      ------------------------------- */
+      const validateCurrentStep = () => {
+        let valid = true;
+        $(`.form-step[data-step="${currentStep}"] [required]`).each(function(){
+          if (!this.checkValidity()) {
+            $(this).addClass('is-invalid'); // Bootstrap invalid style
+            valid = false;
+          } else {
+            $(this).removeClass('is-invalid');
+          }
+        });
+        return valid;
+      };
+
+      /* -------------------------------
+         ✅ "Next" button click → Go to next step
+         ✅ If validation passes, increment step
+         ✅ This is what SWITCHES the pages forward
+      ------------------------------- */
+      $('#nextBtn').click(() => {
+        if (validateCurrentStep()) {
+          if (currentStep < totalSteps) currentStep++;
+          updateUI(); // refresh view
+        }
+      });
+
+      /* -------------------------------
+         ✅ "Previous" button click → Go back a step
+         ✅ SWITCHES pages backward
+      ------------------------------- */
+      $('#prevBtn').click(() => {
+        if (currentStep > 1) currentStep--;
+        updateUI();
+      });
+
+      /* -------------------------------
+         ✅ Form submission (final step)
+         ✅ Prevents default reload and shows success alert
+      ------------------------------- */
+      $form.on('submit', e => {
+        e.preventDefault();
+        if (!validateCurrentStep()) return;
+        alert('✅ Spot details submitted successfully!');
+      });
+
+      // Initialize view on page load
+      updateUI();
+    });
+  </script>
+</body>
+</html>

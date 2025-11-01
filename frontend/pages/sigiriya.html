@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sigiriya Rock Fortress - Spotted By Locals</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLMDJd/rB1/Hk6Pz5zD/1j20h6B+vj5V1h1/W8oT6Sg4V1zW/4i4Z5zD/9zQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Custom Styles to match the aesthetic */
+        :root {
+            --primary-green: #387b33; 
+            --light-green: #e6f0e6;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif; 
+            background-color: #f7f7f7;
+            overflow-x: hidden;
+        }
+
+        /* Page Loading Animation */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-green) 0%, #2d5f2a 100%);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .page-loader.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-content {
+            text-align: center;
+            color: white;
+        }
+
+        .loader-logo {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            animation: logoPulse 1.5s infinite ease-in-out;
+        }
+
+        .loader-text {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            animation: textFade 2s infinite ease-in-out;
+        }
+
+        .loader-dots {
+            display: inline-block;
+            width: 60px;
+            height: 8px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .loader-dots span {
+            position: absolute;
+            top: 0;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: white;
+            animation: dotBounce 1.5s infinite ease-in-out;
+        }
+
+        .loader-dots span:nth-child(1) {
+            left: 0;
+            animation-delay: 0s;
+        }
+
+        .loader-dots span:nth-child(2) {
+            left: 20px;
+            animation-delay: 0.2s;
+        }
+
+        .loader-dots span:nth-child(3) {
+            left: 40px;
+            animation-delay: 0.4s;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        @keyframes textFade {
+            0%, 100% { opacity: 0.9; }
+            50% { opacity: 0.6; }
+        }
+
+        @keyframes dotBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        /* Page Content Animation */
+        .page-content {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .page-content.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .navbar-brand-custom {
+            font-weight: 700;
+            color: var(--primary-green) !important;
+            font-size: 1.5rem;
+        }
+        
+        .hero-banner {
+            background-image: url('https://media.audleytravel.com/-/media/images/home/indian-subcontinent/sri-lanka/activities/shutterstock_1587907681_sigiriya_rock_fortress_3000x1000.jpg?q=79&w=1920&h=685');
+            background-size: cover;
+            background-position: center;
+            height: 60vh;
+            color: white;
+            display: flex;
+            align-items: flex-end;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            position: relative;
+        }
+
+        .local-guide-card .card-body {
+            border-left: 5px solid var(--primary-green);
+        }
+
+        .text-primary-green {
+            color: var(--primary-green) !important;
+        }
+        
+        .bg-light-green {
+            background-color: var(--light-green) !important;
+        }
+
+        .tag-badge {
+            background-color: #f0f0f0;
+            color: #555;
+            padding: 0.3rem 0.6rem;
+            border-radius: 0.3rem;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+        }
+
+        .related-spots-scroll {
+            display: flex;
+            overflow-x: auto;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .related-spots-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* --- STYLES FOR CARD SIZE & HORIZONTAL SCROLLING --- */
+        .spot-card {
+            flex: 0 0 250px; 
+            border-radius: 0.5rem;
+            height: 400px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .spot-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* 🔥 ACTIVE STATE STYLE ADDED HERE 🔥 */
+        .spot-card-active {
+            border: 3px solid var(--primary-green) !important; 
+            box-shadow: 0 0.5rem 1rem rgba(0, 128, 0, 0.2) !important;
+            background-color: var(--light-green); /* Subtle change to highlight */
+        }
+        /* ------------------------------------- */
+
+        .card-img-top-fixed {
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .spot-card:hover .card-img-top-fixed {
+            transform: scale(1.1);
+        }
+
+        .fixed-card-body {
+            height: 130px; 
+            overflow-y: hidden; 
+        }
+        
+        /* Animation for title */
+        .animated-title {
+            animation: fadeInUp 0.8s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Animation for about spot images */
+        .about-spot-img {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .about-spot-img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        /* Popup animation for cards */
+        .card-popup {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(56, 123, 51, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .spot-card:hover .card-popup {
+            opacity: 1;
+        }
+        
+        .card-popup h5 {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .card-popup p {
+            text-align: center;
+            padding: 0 15px;
+        }
+        
+        @media (max-width: 576px) {
+            .spot-card {
+                flex: 0 0 80vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Page Loading Animation -->
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-content">
+            <div class="loader-logo">Spotted By Locals</div>
+            <div class="loader-text">Discovering hidden gems...</div>
+            <div class="loader-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Page Content -->
+    <div class="page-content" id="pageContent">
+        <div id="header"></div>
+
+        <div class="container my-4">
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <a href="#" class="text-secondary text-decoration-none">
+                        <i class="fas fa-arrow-left me-2"></i> View all Cultural Triangle entries
+                    </a>
+                </div>
+
+                <div class="col-12">
+                    <div class="hero-banner rounded-3 mb-4">
+                        <h1 class="display-5 fw-bold bg-dark bg-opacity-50 p-2 rounded-3 animated-title">Sigiriya Rock Fortress</h1>
+                    </div>
+                </div>
+                
+                <div class="col-lg-8">
+                    
+                    <div class="card mb-4 local-guide-card border-0 shadow-sm">
+                        <div class="card-body d-flex align-items-center p-4">
+                            <img src="https://placehold.co/60x60/8e44ad/ffffff?text=V" class="rounded-circle me-3" alt="Vishnu from Kandy">
+                            <div>
+                                <h5 class="card-title mb-1 fw-bold">Vishnu from Kandy</h5>
+                                <p class="card-text text-muted mb-0">The heart of Sri Lanka holds treasures of ancient kings and stunning natural beauty. Climb early for the best views...</p>
+                            </div>
+                            <i class="fas fa-chevron-right ms-auto text-muted"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-3 shadow-sm">
+                        <p class="text-muted small mb-1">Sep 18, 2025</p>
+                        <h2 class="h3 fw-bold mb-3 animated-title">Lion Rock, Sigiriya</h2>
+                        <p class="text-primary-green fw-semibold">ancient castle in the sky</p>
+
+                        <p>Sigiriya, or 'Lion Rock', is a monolithic rock fortress that rises nearly 200 meters from the jungle. This UNESCO World Heritage site served as the capital and royal palace for King Kasyapa in the 5th century AD. The ascent is challenging but rewards you with breathtaking panoramic views and a look at incredible ancient engineering.</p>
+
+                        <p>The highlights include the famous **Sigiriya Frescoes**—exquisitely preserved paintings of celestial maidens—and the **Mirror Wall**, where visitors' messages have been inscribed for over a thousand years. The final climb through the paws of the giant lion is spectacular.</p>
+
+                        <p>Be sure to start your climb early, ideally right when the gates open, to avoid the midday heat. The surrounding Water Gardens and Boulder Gardens are also worth exploring for their symmetrical design and tranquility before or after your ascent.</p>
+                        
+                        <hr>
+
+                        <div class="d-flex align-items-center flex-wrap pt-2">
+                            <span class="tag-badge"><i class="fas fa-mountain me-1"></i> landmark</span>
+                            <span class="tag-badge"><i class="fas fa-paint-brush me-1"></i> frescoes</span>
+                            <span class="tag-badge"><i class="fas fa-archway me-1"></i> ancient ruins</span>
+                            
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-lg-4 mt-4 mt-lg-0">
+
+                    <div class="card mb-4 border-0 shadow-sm sticky-lg-top" style="top: 1rem;">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold mb-3">About this spot</h5>
+                            <p class="mb-2"><i class="fas fa-map-marker-alt text-secondary me-2"></i> Sigiriya, Central Province</p>
+                            <p class="mb-2"><i class="fas fa-clock text-secondary me-2"></i> 07:00 - 17:30 (Ticket office closes at 17:00)</p>
+                            <p class="mb-2"><i class="fas fa-tag text-secondary me-2"></i> Foreigner Entry Fee approx $30</p>
+                            <p class="mb-2"><i class="fas fa-stairs text-secondary me-2"></i> Approx 1200 steps to the top</p>
+
+                            <hr>
+                            
+                            <div class="row g-1 pt-2">
+                                <div class="col-6">
+                                    <img src="data:image/jpeg;base64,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" class="img-fluid rounded about-spot-img" alt="Sigiriya Lion Paw">
+                                </div>
+                                <div class="col-6">
+                                    <img src="https://i.pinimg.com/1200x/91/b7/eb/91b7ebd4d48b2693dde79b3a840dae3e.jpg" class="img-fluid rounded about-spot-img" alt="Sigiriya Water Gardens">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4 border-0 bg-light-green shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <h6 class="text-primary-green fw-bold mb-3">Spotted by Locals</h6>
+                            <p class="card-text small mb-3">Find your way with 78 Insider tips from our Local Spotters</p>
+                            <button class="btn btn-lg text-white" style="background-color: var(--primary-green);">Try our Kandy guide</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-12 mt-5">
+                    <h3 class="fw-bold text-center mb-4 animated-title">Discover all other hidden gems in Sri Lanka</h3>
+                    
+                    <div class="related-spots-scroll mb-5">
+                        
+                        <a href="galle-fort.html" class="text-decoration-none text-dark">
+                            <div class="card spot-card border-0 shadow-sm">
+                                <img src="https://do6raq9h04ex.cloudfront.net/sites/8/2021/07/galle-fort-1050x700-1.jpg" class="card-img-top card-img-top-fixed" alt="Galle Fort">
+                                <div class="card-body fixed-card-body">
+                                    <h6 class="card-title fw-bold mb-1">Galle Fort</h6>
+                                    <p class="card-text small text-muted">Stroll the ramparts of this ancient UNESCO World Heritage Site in the south.</p>
+                                    <p class="small text-primary-green mt-2 mb-0">Oct 2, 2025</p>
+                                </div>
+                                <div class="card-popup">
+                                    <h5>Galle Fort</h5>
+                                    <p>Explore this UNESCO World Heritage Site with its Dutch colonial architecture and seaside charm.</p>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="sigiriya.html" class="text-decoration-none text-dark">
+                            <div class="card spot-card border-0 shadow-sm spot-card-active">
+                                <img src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0f/ed/85/6b/um-palacio-no-topo-da.jpg?w=900&h=500&s=1" class="card-img-top card-img-top-fixed" alt="Sigiriya Rock">
+                                <div class="card-body fixed-card-body">
+                                    <h6 class="card-title fw-bold mb-1">Sigiriya Rock Fortress</h6>
+                                    <p class="card-text small text-muted">Climb this ancient fortress offering breathtaking views of the Cultural Triangle.</p>
+                                    <p class="small text-primary-green mt-2 mb-0">Sep 18, 2025</p>
+                                </div>
+                                <div class="card-popup">
+                                    <h5>Sigiriya Rock Fortress</h5>
+                                    <p>Discover this ancient rock fortress with its stunning frescoes and panoramic views.</p>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="tea-trails.html" class="text-decoration-none text-dark">
+                            <div class="card spot-card border-0 shadow-sm">
+                                <img src="https://i.pinimg.com/1200x/8e/7f/5f/8e7f5f24b64b490a9733737e53ab9f5d.jpg" class="card-img-top card-img-top-fixed" alt="Tea Trails">
+                                <div class="card-body fixed-card-body">
+                                    <h6 class="card-title fw-bold mb-1">Ceylon Tea Trails</h6>
+                                    <p class="card-text small text-muted">Experience high-altitude luxury tea culture amongst the rolling hills of Hatton.</p>
+                                    <p class="small text-primary-green mt-2 mb-0">Sep 16, 2025</p>
+                                </div>
+                                <div class="card-popup">
+                                    <h5>Ceylon Tea Trails</h5>
+                                    <p>Immerse yourself in the luxury of colonial bungalows surrounded by lush tea plantations.</p>
+                                </div>
+                            </div>
+                        </a>
+                        
+                        <a href="dambulla-cave.html" class="text-decoration-none text-dark">
+                            <div class="card spot-card border-0 shadow-sm">
+                                <img src="https://lh3.googleusercontent.com/gps-cs-s/AC9h4nrt-pMdgWb9BqYRoEOM5z4niHRdG-Ewix8KReZChw1reHAJ6vD6QB6GBHt5rmG4c-tVCRbZ1pHQrpmyAw7R3_f7d4rnKxvrshyimdkYJL9otCREf8hDYEVgamd077SyBUrO1S1W=s680-w680-h510-rw" class="card-img-top card-img-top-fixed" alt="Dambulla Cave Temple">
+                                <div class="card-body fixed-card-body">
+                                    <h6 class="card-title fw-bold mb-1">Dambulla Cave Temple</h6>
+                                    <p class="card-text small text-muted">A magnificent complex of ancient Buddhist cave temples and murals.</p>
+                                    <p class="small text-primary-green mt-2 mb-0">Sep 3, 2025</p>
+                                </div>
+                                <div class="card-popup">
+                                    <h5>Dambulla Cave Temple</h5>
+                                    <p>Marvel at the ancient Buddhist cave temples with their impressive statues and murals.</p>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="mount-lavinia.html" class="text-decoration-none text-dark">
+                            <div class="card spot-card border-0 shadow-sm">
+                                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSChLAhPM6GXxV66cjrCL5XNwpJj_QRcLYzGYrWNSBzqrhBnnZyJE90OcQT_EWvbdQ0O84&usqp=CAU" class="card-img-top card-img-top-fixed" alt="Mount Lavinia Beach">
+                                <div class="card-body fixed-card-body">
+                                    <h6 class="card-title fw-bold mb-1">Mount Lavinia Beach</h6>
+                                    <p class="card-text small text-muted">The perfect sunset spot near Colombo with seaside dining and clear ocean views.</p>
+                                    <p class="small text-primary-green mt-2 mb-0">Sep 28, 2025</p>
+                                </div>
+                                <div class="card-popup">
+                                    <h5>Mount Lavinia Beach</h5>
+                                    <p>Enjoy stunning sunsets and seaside dining at this popular beach near Colombo.</p>
+                                </div>
+                            </div>
+                        </a>
+
+                    </div>
+                    
+                    <div class="text-center mb-5">
+                        <button class="btn btn-outline-secondary px-5">View all Sri Lankan spots</button>
+                    </div>
+                </div>
+                
+            </div> 
+
+            
+        </div>
+        <div id="footer"></div>
+        
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Page loading animation
+            setTimeout(function() {
+                $('#pageLoader').addClass('fade-out');
+                $('#pageContent').addClass('show');
+            }, 1500);
+            
+            // Animate elements on page load
+            $('.animated-title').each(function(index) {
+                $(this).delay(200 * index).animate({
+                    opacity: 1
+                }, 800);
+            });
+            
+            // Add hover effect to spot cards
+            $('.spot-card').hover(
+                function() {
+                    $(this).find('.card-popup').fadeIn(300);
+                },
+                function() {
+                    $(this).find('.card-popup').fadeOut(300);
+                }
+            );
+            
+            // Smooth scroll for related spots
+            $('.related-spots-scroll').on('wheel', function(e) {
+                e.preventDefault();
+                $(this).scrollLeft($(this).scrollLeft() + e.originalEvent.deltaY);
+            });
+            
+            // Add click animation to buttons
+            $('button').on('click', function() {
+                $(this).addClass('animate-pulse');
+                setTimeout(() => {
+                    $(this).removeClass('animate-pulse');
+                }, 500);
+            });
+            
+            // Add animation to about spot images on scroll
+            $(window).scroll(function() {
+                $('.about-spot-img').each(function() {
+                    const imagePos = $(this).offset().top;
+                    const topOfWindow = $(window).scrollTop();
+                    
+                    if (imagePos < topOfWindow + 500) {
+                        $(this).addClass('animate-fadeIn');
+                    }
+                });
+            });
+        });
+        $(function () {
+  $("#header").load("/components/header.html", () => fadeInSection("#header"));
+  $("#footer").load("/components/footer.html", () => fadeInSection("#footer"));});
+    </script>
+    
+    <style>
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .animate-pulse {
+            animation: pulse 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .animate-fadeIn {
+            animation: fadeIn 0.8s forwards;
+        }
+    </style>
+</body>
+</html>

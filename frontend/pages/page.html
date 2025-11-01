@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Spotter – Explore</title>
+<link
+  href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+  rel="stylesheet"
+/>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<style>
+  .navbar-spot {
+  background: rgba(0, 0, 0, 0.4); /* dark overlay */
+  box-shadow: 0 6px 20px rgba(12, 18, 35, 0.06);
+}
+
+.navbar-spot .nav-link {
+  color: #fff;
+  font-weight: 600;
+}
+
+.search-card {
+  max-width: 980px;
+  margin-top: 22px;
+  transform: translateY(-10px);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(8, 12, 25, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.search-input {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: #fff;
+}
+
+.search-input::placeholder {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+  body {
+    background-color: #f3f8f4;
+    font-family: 'Segoe UI', sans-serif;
+    color: #333;
+  }
+  .hero {
+    background: linear-gradient(
+        rgba(34, 139, 34, 0.3),
+        rgba(34, 139, 34, 0.3)
+      ),
+      url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1470&q=80')
+        center/cover no-repeat;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0b3d0b;
+    text-align: center;
+    border-radius: 10px;
+    margin-bottom: 30px;
+  }
+  .filter-bar {
+    margin-bottom: 30px;
+  }
+  .filter-bar select {
+    border-radius: 5px;
+    border: 1px solid #2e7d32;
+    padding: 5px 10px;
+  }
+  .card {
+    height: 350px;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-img-top {
+    height: 180px;
+    object-fit: cover;
+    width: 100%;
+  }
+  .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card-description {
+    display: none;
+    margin-top: auto;
+  }
+  .btn-green {
+    background-color: #2e7d32;
+    color: white;
+    border-radius: 5px;
+    transition: background 0.3s;
+    margin-top: 10px;
+  }
+  .btn-green:hover {
+    background-color: #1b4f20;
+  }
+  .spot-item {
+    display: none;
+  }
+  .trending-card {
+    cursor: pointer;
+  }
+  .category-section {
+    display: none;
+  }
+  /* subtle rounded cards */
+  .card { border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  
+  .modal-body p { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="header"></div>
+<div class="hero"><h1>Discover Hidden Gems 🌿</h1></div>
+<div id="header"></div>
+
+<div class="container my-4">
+  <!-- Filters -->
+  <div class="filter-section d-flex flex-wrap gap-3 justify-content-center mb-4">
+    <div>
+      <label for="countryFilter" class="form-label">Country</label>
+      <select class="form-select" id="countryFilter">
+        <option value="">Select Country</option>
+        <option value="USA">USA</option>
+        <option value="France">France</option>
+        <option value="Japan">Japan</option>
+        <option value="Italy">Italy</option>
+        <option value="Canada">Canada</option>
+        <option value="Australia">Australia</option>
+        <option value="Sri Lanka">Sri Lanka</option>
+      </select>
+    </div>
+    <div>
+      <label for="cityFilter" class="form-label">City</label>
+      <select class="form-select" id="cityFilter" disabled>
+        <option value="">Select City</option>
+        <option value="New York" data-country="USA">New York</option>
+        <option value="Los Angeles" data-country="USA">Los Angeles</option>
+        <option value="Paris" data-country="France">Paris</option>
+        <option value="Tokyo" data-country="Japan">Tokyo</option>
+        <option value="Rome" data-country="Italy">Rome</option>
+        <option value="Toronto" data-country="Canada">Toronto</option>
+        <option value="Sydney" data-country="Australia">Sydney</option>
+        <option value="Colombo" data-country="Sri Lanka">Colombo</option>
+        <option value="Galle" data-country="Sri Lanka">Galle</option>
+      </select>
+    </div>
+    <div>
+      <label for="categoryFilter" class="form-label">Category</label>
+      <select class="form-select" id="categoryFilter" disabled>
+        <option value="">Select Category</option>
+        <option value="Places">Places</option>
+        <option value="Restaurants">Restaurants</option>
+        <option value="Cafes">Cafes</option>
+        <option value="Study Spots">Study Spots</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Trending Categories Section -->
+  <div id="trendingSection" class="container my-5">
+    <h2 class="text-center mb-4">🌿 Trending Categories</h2>
+    <div class="row" id="trending-container"></div>
+  </div>
+
+  <!-- Content Sections (dynamically generated) -->
+  <div id="content-area"></div>
+</div>
+
+<!-- Modal for "Read More" with show more toggle -->
+<div class="modal fade" id="descriptionModal" tabindex="-1" aria-labelledby="descriptionModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><span id="modalPlaceName"></span> — <small id="modalMeta"></small></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p id="modalDescription"></p>
+        <button id="toggleDescription" class="btn btn-link" style="display:none;">Show more</button>
+      </div>
+      <div class="modal-footer">
+        <a id="modalMoreLink" href="#" target="_blank" class="btn btn-outline-primary">Open in new tab</a>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="footer"></div>
+
+<!-- jQuery Script -->
+<script>
+$(document).ready(function() {
+
+  
+  const spotsData = [
+    // USA - Places (New York / Los Angeles)
+    { country: "USA", city: "New York", category: "Places", name: "Little Island Park", img: "https://i.pinimg.com/736x/03/c2/57/03c2575dcfa4fb1b8131a6d53fec4f6c.jpg", description: "An elevated, sculptural park built on the Hudson — quiet green pockets, secret seating alcoves and sunset views. Perfect for candid photography and people-watching." },
+    { country: "USA", city: "New York", category: "Places", name: "Doyers Street Nook", img: "https://i.pinimg.com/736x/57/a5/86/57a586d78cb7c6ddd652813bca805e46.jpg", description: "A tiny tucked-away alley in Chinatown with moody lanterns, indie murals and boutique coffee shops nearby. Not tourist-packed — very TikTok-friendly." },
+    { country: "USA", city: "Los Angeles", category: "Places", name: "Hike to Murphy Ranch Ruins", img: "https://i.pinimg.com/1200x/1f/8b/c3/1f8bc3c79a41a43315d1b43291ab9b5b.jpg", description: "A relatively unknown abandoned ranch covered in colorful graffiti and ocean views from the hillside. Great for edgy, cinematic shots." },
+    { country: "USA", city: "Los Angeles", category: "Places", name: "The Last Bookstore Labyrinth", img: "https://i.pinimg.com/736x/af/d2/4b/afd24be1506283e543c2c3ab628985c7.jpg", description: "Not the main tourist route — wander its hidden corridors and art installations for intimate, aesthetic photos." },
+    { country: "USA", city: "Los Angeles", category: "places", title: "Griffith Observatory", img: "https://i.pinimg.com/736x/96/ab/03/96ab036679ec97df21aed8eeeb9a3367.jpg", description: "Iconic spot for city views and night sky telescopes." },
+  { country: "USA", city: "Los Angeles", category: "places", title: "Venice Canals", img: "https://i.pinimg.com/736x/fc/17/d2/fc17d249352a9fe0a39e64e6c63a1f04.jpg", description: "Hidden canals with colorful houses and Instagrammable bridges." },
+  { country: "USA", city: "Los Angeles", category: "places", title: "Runyon Canyon", img: "https://i.pinimg.com/736x/2c/11/88/2c1188d1fe9b4a72b82ff37b5d1027f8.jpg", description: "Scenic hiking trails with city skyline and celebrity spotting." },
+  { country: "USA", city: "Los Angeles", category: "places", title: "Bradbury Building", img: "https://i.pinimg.com/736x/18/ee/d0/18eed0fc81e96057d0d8ee064e0ff424.jpg", description: "Architectural marvel with stunning interior staircases, perfect for aesthetic shots." },
+
+
+    // USA - Restaurants
+    { country: "USA", city: "New York", category: "Restaurants", name: "Rooftop Ramen Bar", img: "https://i.pinimg.com/736x/fe/32/0d/fe320d57e3d7773a24cd6385defe4c5d.jpg", description: "Small, atmospheric ramen pop-up on a rooftop, neon signs, late-night crowds and moody bowls — beloved by creators." },
+    { country: "USA", city: "New York", category: "Restaurants", name: "Basement Korean BBQ", img: "https://i.pinimg.com/736x/c3/8d/db/c38ddb89ddccfe5616cdab5fc3a505e1.jpg", description: "A hidden basement BBQ with fairy lights, loud groups and incredible marinades. Perfect for bite-size video content." },
+    { country: "USA", city: "Los Angeles", category: "Restaurants", name: "Micro Italian Trattoria", img: "https://i.pinimg.com/1200x/5c/f0/cf/5cf0cf57a44ff65886c8da0523347743.jpg", description: "Tiny family-owned spot, candlelit, seasonal menu and rustic plates — minimal and photogenic." },
+    { country: "USA", city: "Los Angeles", category: "Restaurants", name: "Plant-Based Sushi Counter", img: "https://i.pinimg.com/736x/d3/c6/df/d3c6dff867a80a7e91cc5391312bd398.jpg", description: "Funky plant-based sushi served on a neon-lit counter — trending with vegan creators." },
+
+    // USA - Cafes
+    { country: "USA", city: "New York", category: "Cafes", name: "Sunrise Window Café", img: "https://i.pinimg.com/736x/b3/3a/d2/b33ad203ce0217087c50df3b8385f78a.jpg", description: "A sun-drenched cafe with terracotta tones, slow-latte art and cozy window seats — beloved by micro-influencers." },
+    { country: "USA", city: "New York", category: "Cafes", name: "Vinyl & Espresso", img: "https://i.pinimg.com/736x/b8/4e/26/b84e260ddc379e75574bb12642b6aeee.jpg", description: "Record store + coffee bar: warm wood, spinning vinyl and intimate corners." },
+    { country: "USA", city: "Los Angeles", category: "Cafes", name: "Plant-Filled Patio Café", img: "https://i.pinimg.com/736x/8f/b5/cc/8fb5cc7860aaeddae424440439791e99.jpg", description: "Hidden courtyard, trailing plants, hand-brewed coffees and vintage chairs — perfect for flatlay shots." },
+    { country: "USA", city: "Los Angeles", category: "Cafes", name: "Minimal Matcha Studio", img: "https://i.pinimg.com/736x/a8/85/c0/a885c01374d5858319dd127785a511b9.jpg", description: "Aesthetic matcha counter with minimalist bowls and lots of natural light." },
+    
+    // USA - Study Spots
+    { country: "USA", city: "New York", category: "Study Spots", name: "Quiet Co-Work Loft", img: "https://i.pinimg.com/1200x/34/cb/8d/34cb8df7ea783fc3bd3650a9fad71fe5.jpg", description: "A low-key co-working loft with plants and communal tables. Quiet hours during weekdays, great wifi and cute café next door." },
+    { country: "USA", city: "New York", category: "Study Spots", name: "Hidden Library Annex", img: "https://i.pinimg.com/736x/ad/36/19/ad3619666175e6911cbc481c888b8d00.jpg", description: "Small annex to a larger library — wood tables, old lamps and peaceful vibes." },
+    { country: "USA", city: "Los Angeles", category: "Study Spots", name: "Greenhouse Study Cafe", img: "https://i.pinimg.com/1200x/b0/7a/1f/b07a1f0ee39d146c56a7abe33dcb03e6.jpg", description: "Glass greenhouse turned study cafe with plants and private corners. Great natural light for long sessions." },
+    { country: "USA", city: "Los Angeles", category: "Study Spots", name: "Indie Bookshop Nook", img: "https://i.pinimg.com/736x/52/2b/d8/522bd86a5e6d8566def62c3d6040c9c9.jpg", description: "Tiny indie bookstore with a reading table and quiet, warm atmosphere — bring headphones and a thermos." },
+
+    // France - Places (Paris)
+    { country: "France", city: "Paris", category: "Places", name: "Rue Cremieux Houses", img: "https://i.pinimg.com/1200x/ee/7c/05/ee7c05a42bdcd2c9046d1d6339934812.jpg", description: "A photogenic pastel street, very popular in niche creator circles for its colorful façades — early mornings are the best." },
+    { country: "France", city: "Paris", category: "Places", name: "La Recyclerie Backyard", img: "https://i.pinimg.com/1200x/34/e0/d0/34e0d080a93c71bb0df8664166698611.jpg", description: "Converted train station with garden, workshops and a ramshackle aesthetic loved by locals." },
+    { country: "France", city: "Paris", category: "Places", name: "Hidden Canal Steps", img: "https://i.pinimg.com/1200x/be/46/1a/be461a53e452b5f12fbb2a9f74fa7ba2.jpg", description: "A quieter stretch along the canal with ivy, local bookstalls and cozy terraces." },
+    { country: "France", city: "Paris", category: "Places", name: "Secret Rooftop Garden", img: "https://i.pinimg.com/736x/b6/fd/bc/b6fdbcd6e59dcb86b0e55dcec4a8da40.jpg", description: "A small private rooftop garden open to a select crowd — wildflowers and city views." },
+
+    // France - Restaurants
+    { country: "France", city: "Paris", category: "Restaurants", name: "Tiny Basque Tasting", img: "https://i.pinimg.com/1200x/6c/d8/0e/6cd80ead3b7d73d03bacd4832b03c090.jpg", description: "A tiny tasting menu restaurant with simple plates and a warm, cramped dining room — reservations required." },
+    { country: "France", city: "Paris", category: "Restaurants", name: "Micro Bistrot", img: "https://i.pinimg.com/736x/12/a0/91/12a0917f905b246348f36cb5fa9d59c9.jpg", description: "Neighborhood bistro with a short seasonal menu and candlelit counters." },
+    { country: "France", city: "Paris", category: "Restaurants", name: "Hidden Noodle Bar", img: "https://i.pinimg.com/1200x/0c/b2/da/0cb2da16463faeb4a1819ae8b978d7fa.jpg", description: "An unexpected noodle counter tucked behind a florist — casual and delicious." },
+    { country: "France", city: "Paris", category: "Restaurants", name: "Vintage Wine Cellar", img: "https://i.pinimg.com/1200x/cc/ba/e0/ccbae06eab60b668b475e39116be5f1a.jpg", description: "A cellar restaurant serving natural wines and small plates; dim light and conversational tables." },
+
+    // France - Cafes
+    { country: "France", city: "Paris", category: "Cafes", name: "Ceramic Cup Studio Cafe", img: "https://i.pinimg.com/736x/c3/1f/1f/c31f1fb8caf4eeaba9ca1aef00c4292f.jpg", description: "Local ceramics studio that serves coffee in handmade cups — soft, artistic ambiance." },
+    { country: "France", city: "Paris", category: "Cafes", name: "Botanical Coffee Corner", img: "https://i.pinimg.com/1200x/b6/f8/97/b6f8978426abfc66a0ebbf2ac05f2158.jpg", description: "A mini urban greenhouse cafe with plant-lined shelves and pour-over focus." },
+    { country: "France", city: "Paris", category: "Cafes", name: "Poetry & Espresso", img: "https://i.pinimg.com/736x/9f/2a/73/9f2a730e335b5aac8b165c374ae4ab74.jpg", description: "Quiet cafe hosting weekly poetry nights — faded posters and paper cups." },
+    { country: "France", city: "Paris", category: "Cafes", name: "Pink Pastry Studio", img: "https://i.pinimg.com/736x/eb/28/47/eb284788f6fc7a8e2cf19300cf3470f9.jpg", description: "A small pastel cafe known for its signature tarts and latte foam art." },
+
+    // France - Study Spots
+    { country: "France", city: "Paris", category: "Study Spots", name: "Courtyard Study Atelier", img: "https://i.pinimg.com/736x/f9/24/bc/f924bc1c80bbf8f949afb7c0ffe1a631.jpg", description: "Quiet courtyard space attached to an arts studio; calm mornings and plug sockets." },
+    { country: "France", city: "Paris", category: "Study Spots", name: "Vintage Library Corner", img: "https://i.pinimg.com/1200x/61/aa/11/61aa117252fd28dd97578728346f7902.jpg", description: "Small library room in a cultural center with old wooden tables and a hush — ideal for deep work." },
+    { country: "France", city: "Paris", category: "Study Spots", name: "Cafe with Study Loft", img: "https://i.pinimg.com/736x/46/6a/9f/466a9fd1e3cf4513cec95fba5f90bb55.jpg", description: "Upper loft of a cafe converted into a study area; quiet weekday mornings are best." },
+    { country: "France", city: "Paris", category: "Study Spots", name: "Gallery Study Nook", img: "https://i.pinimg.com/736x/c9/13/86/c9138649615bb8874c25a93d833556ac.jpg", description: "Corner of a small gallery serving coffee — ideal for short study sprints." },
+
+    // Japan - Places (Tokyo)
+    { country: "Japan", city: "Tokyo", category: "Places", name: "Retro Alley Shimokitazawa", img: "https://images.unsplash.com/photo-1549692520-acc6669e2f0c?auto=format&fit=crop&w=1200&q=80", description: "Boho alleys with thrift stores, tiny stages and indie cafés — beloved by trendsetters." },
+    { country: "Japan", city: "Tokyo", category: "Places", name: "Neon Staircase Hideaway", img: "https://images.unsplash.com/photo-1508057198894-247b23fe5ade?auto=format&fit=crop&w=1200&q=80", description: "A neon-lit stairwell tucked between buildings — striking visuals after sunset." },
+    { country: "Japan", city: "Tokyo", category: "Places", name: "Hidden Shrine Garden", img: "https://images.unsplash.com/photo-1526481280698-6f88a5f6d4f6?auto=format&fit=crop&w=1200&q=80", description: "A smaller shrine garden away from crowds — mossy stones and gentle sunlight create serene frames." },
+    { country: "Japan", city: "Tokyo", category: "Places", name: "Shoreline Pier At Dusk", img: "https://images.unsplash.com/photo-1516715094486-2d6bd8b4a6df?auto=format&fit=crop&w=1200&q=80", description: "Quieter pier offering skyline reflections and sunset tones — small groups only." },
+
+    // Japan - Restaurants
+    { country: "Japan", city: "Tokyo", category: "Restaurants", name: "Tiny Yakitori Alley", img: "https://images.unsplash.com/photo-1514511010464-05d60c5a2f2b?auto=format&fit=crop&w=1200&q=80", description: "A narrow alley with a single yakitori counter, smoky and intimate — great for night clips." },
+    { country: "Japan", city: "Tokyo", category: "Restaurants", name: "Minimal Soba Bar", img: "https://images.unsplash.com/photo-1543353071-873f17a7a088?auto=format&fit=crop&w=1200&q=80", description: "Sleek, pared-back soba counter focusing on texture and pour — tranquil dining." },
+    { country: "Japan", city: "Tokyo", category: "Restaurants", name: "Plant-Based Izakaya", img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=80", description: "Izakaya-style plates with vegetable-forward twists; ambient lantern light." },
+    { country: "Japan", city: "Tokyo", category: "Restaurants", name: "Hidden Sushi Counter", img: "https://images.unsplash.com/photo-1551782450-a2132b4ba21d?auto=format&fit=crop&w=1200&q=80", description: "Small sushi stand with limited seating — each plate is an event." },
+
+    // Japan - Cafes
+    { country: "Japan", city: "Tokyo", category: "Cafes", name: "Cat-Eyes Coffee", img: "https://images.unsplash.com/photo-1532634896-26909d0d24a9?auto=format&fit=crop&w=1200&q=80", description: "Small café with asymmetrical seating, moody lighting — ideal for portrait content." },
+    { country: "Japan", city: "Tokyo", category: "Cafes", name: "Ceramic Studio Cafe", img: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=80", description: "Coffee served in hand-thrown bowls; quiet and craft-focused." },
+    { country: "Japan", city: "Tokyo", category: "Cafes", name: "Riverside Minimal", img: "https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?auto=format&fit=crop&w=1200&q=80", description: "A calm riverside café with low tables and reflection views — great for slow videos." },
+    { country: "Japan", city: "Tokyo", category: "Cafes", name: "Retro Game Coffee", img: "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=1200&q=80", description: "Cafe with old arcade machines and an upbeat retro feel." },
+
+    // Japan - Study Spots
+    { country: "Japan", city: "Tokyo", category: "Study Spots", name: "Temple Study Terrace", img: "https://images.unsplash.com/photo-1503391451047-2653b8a9f93c?auto=format&fit=crop&w=1200&q=80", description: "A terrace near a quiet temple with benches, filtered light and peace." },
+    { country: "Japan", city: "Tokyo", category: "Study Spots", name: "Library with Nook Views", img: "https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1200&q=80", description: "Small library with window nooks, quiet and reliable wifi." },
+    { country: "Japan", city: "Tokyo", category: "Study Spots", name: "Hidden Co-Work Capsule", img: "https://images.unsplash.com/photo-1505691723518-36a3bbcd58aa?auto=format&fit=crop&w=1200&q=80", description: "Compact co-working with ergonomic chairs and cafes downstairs." },
+    { country: "Japan", city: "Tokyo", category: "Study Spots", name: "Garden Coffee Study", img: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=80", description: "Garden-adjacent café that allows laptops — perfect for focused afternoon sessions." },
+
+    // Italy - Places (Rome)
+    { country: "Italy", city: "Rome", category: "Places", name: "Trastevere Secret Courtyard", img: "https://images.unsplash.com/photo-1504777316293-6faff5d9f1b8?auto=format&fit=crop&w=1200&q=80", description: "A tucked-away courtyard with ivy and small artisan stalls — local and intimate." },
+    { country: "Italy", city: "Rome", category: "Places", name: "Rooftop Panini Alley", img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=80", description: "Narrow street with rooftop views and aesthetic balconies. Great for golden-hour photos." },
+    { country: "Italy", city: "Rome", category: "Places", name: "Vintage Market Corner", img: "https://images.unsplash.com/photo-1532634896-26909d0d24a9?auto=format&fit=crop&w=1200&q=80", description: "Small weekend market with retro finds and artisanal snacks — lively and colorful." },
+    { country: "Italy", city: "Rome", category: "Places", name: "Secret Olive Grove", img: "https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?auto=format&fit=crop&w=1200&q=80", description: "A brief walk from the city — quiet olive trees, sun-dappled paths and bench views." },
+
+    // Italy - Restaurants
+    { country: "Italy", city: "Rome", category: "Restaurants", name: "Micro Trattoria", img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=80", description: "A four-table trattoria that rotates family recipes with a seasonal menu." },
+    { country: "Italy", city: "Rome", category: "Restaurants", name: "Hidden Aperitivo Bar", img: "https://images.unsplash.com/photo-1514511010464-05d60c5a2f2b?auto=format&fit=crop&w=1200&q=80", description: "Intimate bar for evening spritzes and small plates — locals-only feel." },
+    { country: "Italy", city: "Rome", category: "Restaurants", name: "Modern Pasta Counter", img: "https://images.unsplash.com/photo-1521302082390-7f6e47a17ae8?auto=format&fit=crop&w=1200&q=80", description: "Counter service pasta with experimental twists — minimal decor, bold flavors." },
+    { country: "Italy", city: "Rome", category: "Restaurants", name: "Wine & Tiny Plates", img: "https://images.unsplash.com/photo-1526318472351-c75fcf07029d?auto=format&fit=crop&w=1200&q=80", description: "Small wine bar with curated natural bottles and shareable plates." },
+
+    // Italy - Cafes
+    { country: "Italy", city: "Rome", category: "Cafes", name: "Artisanal Coffee Lab", img: "https://images.unsplash.com/photo-1526312426976-3d3b3f8c7df3?auto=format&fit=crop&w=1200&q=80", description: "Small bench-run coffee lab with single-origin focus — clean, bright and minimal." },
+    { country: "Italy", city: "Rome", category: "Cafes", name: "Terrace Biscotti Cafe", img: "https://images.unsplash.com/photo-1523986371872-9d3ba2e2f642?auto=format&fit=crop&w=1200&q=80", description: "Tiny terrace cafe with signature biscotti and slow mornings." },
+    { country: "Italy", city: "Rome", category: "Cafes", name: "Vintage Espresso Room", img: "https://images.unsplash.com/photo-1515165562835-cf8f4738cfc3?auto=format&fit=crop&w=1200&q=80", description: "A retro espresso room with black-and-white tiles and an old-world counter." },
+    { country: "Italy", city: "Rome", category: "Cafes", name: "Olive Patio Coffee", img: "https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1200&q=80", description: "Outdoor patio under olive trees — slow pours and friendly baristas." },
+
+    // Italy - Study Spots
+    { country: "Italy", city: "Rome", category: "Study Spots", name: "Monastery Reading Room", img: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1200&q=80", description: "Quiet study room inside a converted monastery with wooden desks and soft light." },
+    { country: "Italy", city: "Rome", category: "Study Spots", name: "Museum Library Nook", img: "https://images.unsplash.com/photo-1513483460607-74c3c528af3b?auto=format&fit=crop&w=1200&q=80", description: "A tucked-away reading nook inside a small museum — ideal for research and inspiration." },
+    { country: "Italy", city: "Rome", category: "Study Spots", name: "Courtyard Campus Cafe", img: "https://images.unsplash.com/photo-1523475496153-3d6ccf4b7c1d?auto=format&fit=crop&w=1200&q=80", description: "Open-air courtyard with tables and friendly ambiance for group study." },
+    { country: "Italy", city: "Rome", category: "Study Spots", name: "Alleyway Study Table", img: "https://images.unsplash.com/photo-1505691723518-36a3bbcd58aa?auto=format&fit=crop&w=1200&q=80", description: "A narrow alley with a single communal table and dependable coffee cart nearby." },
+
+    // Canada - Places (Toronto)
+    { country: "Canada", city: "Toronto", category: "Places", name: "Graffiti Alley Walk", img: "https://images.unsplash.com/photo-1506457695888-8bdc7e3d1d33?auto=format&fit=crop&w=1200&q=80", description: "Vibrant street art alleys that creators love for color-rich backdrops and micro-stories." },
+    { country: "Canada", city: "Toronto", category: "Places", name: "Secret Island Shore", img: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80", description: "A lesser-known stretch on the lakeshore with long golden light and quiet benches." },
+    { country: "Canada", city: "Toronto", category: "Places", name: "Rooftop Garden Alley", img: "https://images.unsplash.com/photo-1505678261036-a3fcc5e884ee?auto=format&fit=crop&w=1200&q=80", description: "Small rooftop gardens over coffee shops — lush and unexpected." },
+    { country: "Canada", city: "Toronto", category: "Places", name: "Boutique Market Lane", img: "https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?auto=format&fit=crop&w=1200&q=80", description: "Weekend micro-market with ceramics, small food stands and warm colors." },
+
+    // Canada - Restaurants
+    { country: "Canada", city: "Toronto", category: "Restaurants", name: "Micro North Bistro", img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=80", description: "A small bistro focusing on foraged ingredients and minimal plating." },
+    { country: "Canada", city: "Toronto", category: "Restaurants", name: "Hidden Tandoor Cafe", img: "https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=1200&q=80", description: "Neighborhood tandoor cafe with a cozy interior and fragrant breads." },
+    { country: "Canada", city: "Toronto", category: "Restaurants", name: "Late Night Taco Stand", img: "https://images.unsplash.com/photo-1521302082390-7f6e47a17ae8?auto=format&fit=crop&w=1200&q=80", description: "Small street stand serving inventive tacos popular among creators after shows." },
+    { country: "Canada", city: "Toronto", category: "Restaurants", name: "Vegetarian Izakaya", img: "https://images.unsplash.com/photo-1526318472351-c75fcf07029d?auto=format&fit=crop&w=1200&q=80", description: "Japanese-style small plates, concentrated on vegetables and bold flavors." },
+
+    // Canada - Cafes
+    { country: "Canada", city: "Toronto", category: "Cafes", name: "Minimal Beans Lab", img: "https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1200&q=80", description: "A small lab-like cafe focusing on small-batch roasts and geometry of pours." },
+    { country: "Canada", city: "Toronto", category: "Cafes", name: "Cozy Vinyl Cafe", img: "https://images.unsplash.com/photo-1515165562835-cf8f4738cfc3?auto=format&fit=crop&w=1200&q=80", description: "Vinyl cafe with intimate seating and curated playlists." },
+    { country: "Canada", city: "Toronto", category: "Cafes", name: "Canal-Side Brew", img: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=80", description: "A small cafe on a quiet canal that offers slow mornings and scenic mugs." },
+    { country: "Canada", city: "Toronto", category: "Cafes", name: "Book & Brew", img: "https://images.unsplash.com/photo-1523475496153-3d6ccf4b7c1d?auto=format&fit=crop&w=1200&q=80", description: "Tiny bookstore-café hybrid with reading seats and friendly baristas." },
+
+    // Canada - Study Spots
+    { country: "Canada", city: "Toronto", category: "Study Spots", name: "Green Campus Corner", img: "https://images.unsplash.com/photo-1505691723518-36a3bbcd58aa?auto=format&fit=crop&w=1200&q=80", description: "Campus corner that stays quiet during afternoons — tables, outlets and calm energy." },
+    { country: "Canada", city: "Toronto", category: "Study Spots", name: "Museum Study Alcove", img: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1200&q=80", description: "Small museum alcove with desks and soft lights — ideal for reading." },
+    { country: "Canada", city: "Toronto", category: "Study Spots", name: "Cozy Attic Workspace", img: "https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=1200&q=80", description: "Attic workspace rented by the hour — quiet and private." },
+    { country: "Canada", city: "Toronto", category: "Study Spots", name: "Coffeehouse Study Loft", img: "https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1200&q=80", description: "Loft above a coffeehouse with long tables and natural light." },
+
+    // Australia - Places (Sydney)
+    { country: "Australia", city: "Sydney", category: "Places", name: "Hidden Coastal Walk", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80", description: "A lesser-known cliff walk with dramatic views and quiet coves for golden hour." },
+    { country: "Australia", city: "Sydney", category: "Places", name: "Laneway Street Art", img: "https://images.unsplash.com/photo-1506457695888-8bdc7e3d1d33?auto=format&fit=crop&w=1200&q=80", description: "Hidden laneways covered in colorful murals and quirky small businesses." },
+    { country: "Australia", city: "Sydney", category: "Places", name: "Secret Harbor Jetty", img: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80", description: "Small jetty away from the tourist marinas with calm water reflections." },
+    { country: "Australia", city: "Sydney", category: "Places", name: "Botanic Roof Garden", img: "https://images.unsplash.com/photo-1505678261036-a3fcc5e884ee?auto=format&fit=crop&w=1200&q=80", description: "A rooftop garden with native plants and quiet seating." },
+
+    // Australia - Restaurants
+    { country: "Australia", city: "Sydney", category: "Restaurants", name: "Tiny Seafood Shack", img: "https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1200&q=80", description: "Small shack serving fresh local seafood — beachy, casual and delicious." },
+    { country: "Australia", city: "Sydney", category: "Restaurants", name: "Foraged Feast Pop-up", img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=80", description: "Occasional pop-up dinners focusing on foraged ingredients and local producers." },
+    { country: "Australia", city: "Sydney", category: "Restaurants", name: "Modern Australian Plates", img: "https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=1200&q=80", description: "A small restaurant blending coastal flavors with modern technique." },
+    { country: "Australia", city: "Sydney", category: "Restaurants", name: "Hidden Dumpling Spot", img: "https://images.unsplash.com/photo-1521302082390-7f6e47a17ae8?auto=format&fit=crop&w=1200&q=80", description: "Tucked-away dumpling counter with a queue of locals." },
+
+    // Australia - Cafes
+    { country: "Australia", city: "Sydney", category: "Cafes", name: "Coastal Light Cafe", img: "https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1200&q=80", description: "A light-filled cafe steps from the water with minimal interiors and fresh juices." },
+    { country: "Australia", city: "Sydney", category: "Cafes", name: "Plant & Pour", img: "https://images.unsplash.com/photo-1526312426976-3d3b3f8c7df3?auto=format&fit=crop&w=1200&q=80", description: "Plant-packed cafe with slow brewing and vintage furniture." },
+    { country: "Australia", city: "Sydney", category: "Cafes", name: "IndustrialLoft Espresso", img: "https://images.unsplash.com/photo-1523986371872-9d3ba2e2f642?auto=format&fit=crop&w=1200&q=80", description: "Minimal industrial space offering single-origin espresso and pastries." },
+    { country: "Australia", city: "Sydney", category: "Cafes", name: "Retro Camper Cafe", img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=80", description: "A small camper-turned-cafe parked in an alley with quirky seating." },
+
+    // Australia - Study Spots
+    { country: "Australia", city: "Sydney", category: "Study Spots", name: "Harbor Library Loft", img: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1200&q=80", description: "Lofty library room with harbor glimpses and quiet desks." },
+    { country: "Australia", city: "Sydney", category: "Study Spots", name: "Greenhouse Study Hub", img: "https://images.unsplash.com/photo-1523475496153-3d6ccf4b7c1d?auto=format&fit=crop&w=1200&q=80", description: "Glass greenhouse converted into a study hub — focused, bright and peaceful." },
+    { country: "Australia", city: "Sydney", category: "Study Spots", name: "Studio Co-Work Corner", img: "https://images.unsplash.com/photo-1505678261036-a3fcc5e884ee?auto=format&fit=crop&w=1200&q=80", description: "Small studio co-work with flexible desks and friendly hosts." },
+    { country: "Australia", city: "Sydney", category: "Study Spots", name: "Coffee Loft Study", img: "https://images.unsplash.com/photo-1505691723518-36a3bbcd58aa?auto=format&fit=crop&w=1200&q=80", description: "Upstairs loft in a small coffee shop with long wooden table and outlets." },
+
+    // Sri Lanka - Colombo / Galle
+    // Sri Lanka - Places (Colombo / Galle)
+    { country: "Sri Lanka", city: "Colombo", category: "Places", name: "Rooftop Tea Terrace", img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80", description: "An intimate rooftop terrace that serves local tea blends and evening breezes — a quiet city escape." },
+    { country: "Sri Lanka", city: "Colombo", category: "Places", name: "Hidden Canal Walk", img: "https://images.unsplash.com/photo-1506443432602-ac2fcd6f54a9?auto=format&fit=crop&w=1200&q=80", description: "A leafy walk beside a quiet canal — perfect for golden-hour strolls and reflective shots." },
+    { country: "Sri Lanka", city: "Galle", category: "Places", name: "Tea House Cliff View", img: "https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1200&q=80", description: "Small tea house perched on a cliff near Galle Fort — ocean spray and dramatic horizons." },
+    { country: "Sri Lanka", city: "Galle", category: "Places", name: "Bohemian Beach Nook", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80", description: "A quiet stretch of sandy shore with driftwood seating and artisan stalls." },
+
+    // Sri Lanka - Restaurants
+    { country: "Sri Lanka", city: "Colombo", category: "Restaurants", name: "Fusion Rice Bar", img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=80", description: "Small fusion spot reinventing rice bowls with local spices — minimalist interior and punchy flavors." },
+    { country: "Sri Lanka", city: "Colombo", category: "Restaurants", name: "Coastal Grill House", img: "https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=1200&q=80", description: "Neighborhood grill focusing on local seafood and open-fire cooking." },
+    { country: "Sri Lanka", city: "Galle", category: "Restaurants", name: "Hidden Curry Kitchen", img: "https://images.unsplash.com/photo-1521302082390-7f6e47a17ae8?auto=format&fit=crop&w=1200&q=80", description: "A small family-run kitchen serving homestyle curries and warm hospitality." },
+    { country: "Sri Lanka", city: "Galle", category: "Restaurants", name: "Garden Tiffin Spot", img: "https://images.unsplash.com/photo-1526318472351-c75fcf07029d?auto=format&fit=crop&w=1200&q=80", description: "Tiffin house with courtyard seating and vibrant rice-and-sides plates." },
+
+    // Sri Lanka - Cafes
+    { country: "Sri Lanka", city: "Colombo", category: "Cafes", name: "Indie Coffee Studio", img: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=80", description: "Local roastery with a quiet experiment bar and wooden counters." },
+    { country: "Sri Lanka", city: "Colombo", category: "Cafes", name: "Harbor-side Brew", img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=80", description: "Small cafe near the harbor offering hand-brews and a breezy patio." },
+    { country: "Sri Lanka", city: "Galle", category: "Cafes", name: "Lighthouse Cafe", img: "https://images.unsplash.com/photo-1523986371872-9d3ba2e2f642?auto=format&fit=crop&w=1200&q=80", description: "Coastal cafe with local pastries and relaxed seaside views." },
+    { country: "Sri Lanka", city: "Galle", category: "Cafes", name: "Artisan Coconut Coffee", img: "https://images.unsplash.com/photo-1515165562835-cf8f4738cfc3?auto=format&fit=crop&w=1200&q=80", description: "Cafe experimenting with local flavors like coconut and jaggery in coffee." },
+
+    // Sri Lanka - Study Spots
+    { country: "Sri Lanka", city: "Colombo", category: "Study Spots", name: "Colombo Quiet Library", img: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1200&q=80", description: "Spacious library with study tables and steady wifi — a calm urban refuge." },
+    { country: "Sri Lanka", city: "Colombo", category: "Study Spots", name: "Riverside Study Corner", img: "https://images.unsplash.com/photo-1523475496153-3d6ccf4b7c1d?auto=format&fit=crop&w=1200&q=80", description: "Small riverside café with study-friendly corners and plugs." },
+    { country: "Sri Lanka", city: "Galle", category: "Study Spots", name: "Fort Study Terrace", img: "https://images.unsplash.com/photo-1505678261036-a3fcc5e884ee?auto=format&fit=crop&w=1200&q=80", description: "A terrace near Galle Fort where students gather to read and sketch." },
+    { country: "Sri Lanka", city: "Galle", category: "Study Spots", name: "Seaside Quiet Cafe", img: "https://images.unsplash.com/photo-1505691723518-36a3bbcd58aa?auto=format&fit=crop&w=1200&q=80", description: "A small cafe by the sea offering calm mornings and warm drinks." }
+  ];
+
+  // --- Trending categories data (keeps same vibe) ---
+  const categoriesData = [
+    { title: "Best Cafes in Colombo", img: "https://i.pinimg.com/1200x/a3/84/98/a3849883b7bac69fb2f879100547cf6c.jpg", tag: "Cafes" },
+    { title: "Beach Spots in Galle", img: "https://i.pinimg.com/736x/79/88/5d/79885d7cc4e9176f5c9297235340396e.jpg", tag: "Places" },
+    { title: "Popular Study Areas", img: "https://i.pinimg.com/736x/dd/17/91/dd1791674e2fa0f77b70075af17dd88c.jpg", tag: "Study Spots" },
+    { title: "Top Restaurants", img: "https://i.pinimg.com/736x/86/ef/75/86ef75ce778f467aae2c01b6362edfa9.jpg", tag: "Restaurants" },
+    { title: "Hidden Nature Escapes", img: "https://i.pinimg.com/736x/a9/08/09/a908094cec49ef7b8dd79ea6d3713397.jpg", tag: "Places" }
+  ];
+
+  // --- Render trending cards ---
+  function loadTrending() {
+    const $container = $('#trending-container');
+    $container.empty();
+    $.each(categoriesData, function(_, item) {
+      const card = `
+        <div class="col-md-4 mb-4">
+          <div class="card trending-card" data-category="${item.tag}">
+            <img src="${item.img}" class="card-img-top" alt="${item.title}">
+            <div class="card-body text-center">
+              <h5 class="card-title">${item.title}</h5>
+              <p class="text-muted small">${item.tag}</p>
+              <a href="#" class="btn btn-outline-primary explore-btn" data-category="${item.tag}">Explore</a>
+            </div>
+          </div>
+        </div>`;
+      $container.append(card);
+    });
+  }
+
+  loadTrending();
+
+  // --- Dynamically generate content sections grouped by unique (country, city, category) ---
+  function generateSections() {
+    const $content = $('#content-area');
+    $content.empty();
+
+    // group items by (country, city, category)
+    const groups = {};
+    spotsData.forEach((item, idx) => {
+      const key = `${item.country}||${item.city}||${item.category}`;
+      if (!groups[key]) groups[key] = { country: item.country, city: item.city, category: item.category, items: [] };
+      // add id for read-more linking
+      item.id = 'spot-' + idx;
+      groups[key].items.push(item);
+    });
+
+    Object.keys(groups).forEach(key => {
+      const g = groups[key];
+      const sectionId = `section-${g.country.replace(/\s+/g,'')}-${g.city.replace(/\s+/g,'')}-${g.category.replace(/\s+/g,'')}`;
+      let sectionHTML = `
+        <div class="category-section" id="${sectionId}" data-category="${g.category}" data-country="${g.country}" data-city="${g.city}">
+          <h2 class="text-center mb-4">${g.category} in ${g.city} — ${g.country}</h2>
+          <div class="row gy-4">`;
+      g.items.forEach(item => {
+        sectionHTML += `
+          <div class="col-md-3">
+            <div class="card spot-card" data-id="${item.id}" data-country="${item.country}" data-city="${item.city}" data-category="${item.category}">
+              <img src="${item.img}" class="card-img-top" alt="${item.name}" loading="lazy"/>
+              <div class="card-body">
+                <div>
+                  <h5 class="card-title">${item.name}</h5>
+                  <p class="card-text small text-muted">${item.city} • ${item.country}</p>
+                </div>
+                <div class="d-grid">
+                  <button class="btn btn-primary read-more" data-id="${item.id}" data-name="${escapeHtml(item.name)}" data-meta="${escapeHtml(item.city + ', ' + item.country)}" data-description="${escapeHtml(item.description)}">Read More</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      });
+      sectionHTML += `</div></div>`;
+      $content.append(sectionHTML);
+    });
+  }
+
+  // escape for safe data-attributes
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  generateSections();
+
+  // --- Filter Logic (keeps behavior similar to your original) ---
+  const $country = $('#countryFilter');
+  const $city = $('#cityFilter');
+  const $category = $('#categoryFilter');
+  const $trending = $('#trendingSection');
+  const $content = $('#content-area');
+
+  function filterContent() {
+    const selectedCountry = $country.val();
+    const selectedCity = $city.val();
+    const selectedCategory = $category.val();
+
+    if (!selectedCountry && !selectedCity && !selectedCategory) {
+      $trending.show();
+      $content.hide();
+      return;
+    }
+
+    $trending.hide();
+    $content.show();
+
+    $('.category-section').each(function() {
+      const $section = $(this);
+      const countryMatch = !selectedCountry || $section.data('country') === selectedCountry;
+      const cityMatch = !selectedCity || $section.data('city') === selectedCity;
+      const categoryMatch = !selectedCategory || $section.data('category') === selectedCategory;
+
+      if (countryMatch && cityMatch && categoryMatch) {
+        $section.fadeIn();
+      } else {
+        $section.hide();
+      }
+    });
+  }
+
+  // Update Cities based on Country
+  $country.on('change', function() {
+    const selectedCountry = $(this).val();
+    $city.prop('disabled', !selectedCountry);
+    $category.prop('disabled', true);
+    $city.val('');
+    $category.val('');
+
+    $('#cityFilter option').each(function() {
+      const cityCountry = $(this).data('country');
+      if (!selectedCountry || cityCountry === selectedCountry) {
+        $(this).show();
+      } else if ($(this).val() !== '') {
+        $(this).hide();
+      }
+    });
+
+    filterContent();
+
+    // CSS manipulation example #1: change body background slightly when selecting country
+    if (selectedCountry) {
+      $('body').css('background-color', '#f0fff4');
+    } else {
+      $('body').css('background-color', '#f3f8f4');
+    }
+  });
+
+  // City change
+  $city.on('change', function() {
+    $category.prop('disabled', false);
+    filterContent();
+  });
+
+  // Category change
+  $category.on('change', function() {
+    filterContent();
+
+    // highlight border of category select when selected
+    if ($(this).val()) {
+      $(this).css('border', '2px solid #2e7d32');
+    } else {
+      $(this).css('border', '');
+    }
+  });
+
+  // Explore button on trending cards:
+  $(document).on('click', '.explore-btn', function(e) {
+    e.preventDefault();
+    const category = $(this).data('category');
+    $category.val(category);
+    $country.val('');
+    $city.val('');
+    $city.prop('disabled', true);
+    filterContent();
+
+    // scroll to first visible matching section
+    setTimeout(() => {
+      const $target = $(`.category-section[data-category="${category}"]:visible`).first();
+      if ($target.length) {
+        $('html,body').animate({ scrollTop: $target.offset().top - 70 }, 600);
+      }
+    }, 250);
+  });
+
+  // also clicking trending card itself navigates
+  $(document).on('click', '.trending-card', function(e) {
+    const category = $(this).data('category');
+    $category.val(category);
+    $country.val('');
+    $city.val('');
+    $city.prop('disabled', true);
+    filterContent();
+    setTimeout(() => {
+      const $target = $(`.category-section[data-category="${category}"]:visible`).first();
+      if ($target.length) {
+        $('html,body').animate({ scrollTop: $target.offset().top - 70 }, 600);
+      }
+    }, 250);
+  });
+
+  // Read More button -> open modal with (truncated -> expand) description
+  $(document).on('click', '.read-more', function(e) {
+    e.preventDefault();
+    const id = $(this).data('id');
+    const name = $(this).data('name');
+    const meta = $(this).data('meta');
+    const description = $(this).data('description');
+
+    $('#modalPlaceName').text(name);
+    $('#modalMeta').text(meta);
+
+    const maxLen = 320; // truncate length for "part-by-part"
+    if (description.length > maxLen) {
+      $('#modalDescription').text(description.slice(0, maxLen) + '…');
+      $('#toggleDescription').show().text('Show more').data('full', description).data('short', description.slice(0, maxLen) + '…').data('state','short');
+    } else {
+      $('#modalDescription').text(description);
+      $('#toggleDescription').hide();
+    }
+
+    // optional external link if provided
+    $('#modalMoreLink').attr('href', '#').hide();
+
+    const modal = new bootstrap.Modal(document.getElementById('descriptionModal'));
+    modal.show();
+  });
+
+  // toggle show more / less
+  $('#toggleDescription').on('click', function() {
+    const $btn = $(this);
+    const state = $btn.data('state');
+    if (state === 'short') {
+      $('#modalDescription').text($btn.data('full'));
+      $btn.text('Show less').data('state','full');
+    } else {
+      $('#modalDescription').text($btn.data('short'));
+      $btn.text('Show more').data('state','short');
+    }
+  });
+
+  // CSS manipulation example #3: hover card shadow
+  $(document).on('mouseenter', '.spot-card', function() {
+    $(this).css('box-shadow', '0 8px 20px rgba(46,125,50,0.12)');
+  }).on('mouseleave', '.spot-card', function() {
+    $(this).css('box-shadow', '');
+  });
+
+  // Small interaction: clicking card fades it out (you had this) — keep it but confirm it's intentional
+  $(document).on('click', '.card.spot-card', function(e) {
+    // prevent fade when clicking the read-more button inside
+    if ($(e.target).closest('.read-more').length) return;
+    $(this).fadeOut();
+  });
+
+  // Initial state: show trending
+  $trending.show();
+  $content.hide();
+});
+
+$(function () {
+  $("#header").load("/components/header.html", () => fadeInSection("#header"));
+  $("#footer").load("/components/footer.html", () => fadeInSection("#footer"));
+});
+</script>
+
+
+</body>
+</html>

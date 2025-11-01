@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mount Lavinia Beach - Spotted By Locals</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLMDJd/rB1/Hk6Pz5zD/1j20h6B+vj5V1h1/W8oT6Sg4V1zW/4i4Z5zD/9zQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Custom Styles to match the aesthetic */
+        :root {
+            --primary-green: #387b33;
+            --light-green: #e6f0e6;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+            overflow-x: hidden;
+        }
+
+        /* ------------------------------------- */
+        /* --- 1. PAGE LOADER (PRELOADER) STYLES --- */
+        /* ------------------------------------- */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Using a gradient for a nicer green screen effect */
+            background: linear-gradient(135deg, var(--primary-green) 0%, #2d5f2a 100%);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .page-loader.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-content {
+            text-align: center;
+            color: white;
+        }
+
+        .loader-logo {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            animation: logoPulse 1.5s infinite ease-in-out;
+        }
+
+        .loader-dots {
+            display: inline-block;
+            width: 60px;
+            height: 8px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .loader-dots span {
+            position: absolute;
+            top: 0;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: white;
+            animation: dotBounce 1.5s infinite ease-in-out;
+        }
+
+        .loader-dots span:nth-child(1) { left: 0; animation-delay: 0s; }
+        .loader-dots span:nth-child(2) { left: 20px; animation-delay: 0.2s; }
+        .loader-dots span:nth-child(3) { left: 40px; animation-delay: 0.4s; }
+
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        @keyframes dotBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        /* ------------------------------------- */
+        /* --- 2. ANIMATION KEYFRAMES (IMPROVED) --- */
+        /* ------------------------------------- */
+        
+        /* Button Pulse Animation */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); } /* Subtler pulse */
+            100% { transform: scale(1); }
+        }
+        
+        .animate-pulse {
+            animation: pulse 0.5s;
+        }
+        
+        /* Scroll-In Fade Animation for images */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fadeIn {
+            animation: fadeIn 0.8s forwards;
+        }
+
+
+
+        .navbar-brand-custom {
+            font-weight: 700;
+            color: var(--primary-green) !important;
+            font-size: 1.5rem;
+        }
+        
+        .hero-banner {
+            background-image: url('https://i.pinimg.com/1200x/ae/00/45/ae004527203ab47f60df3404b45c7a71.jpg');
+            background-size: cover;
+            background-position: center;
+            height: 60vh;
+            color: white;
+            display: flex;
+            align-items: flex-end;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            position: relative;
+        }
+
+        .local-guide-card .card-body {
+            border-left: 5px solid var(--primary-green);
+        }
+
+        .text-primary-green {
+            color: var(--primary-green) !important;
+        }
+        
+        .bg-light-green {
+            background-color: var(--light-green) !important;
+        }
+
+        .tag-badge {
+            background-color: #f0f0f0;
+            color: #555;
+            padding: 0.3rem 0.6rem;
+            border-radius: 0.3rem;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+        }
+
+        /* Horizontal Scroll Container */
+        .related-spots-scroll {
+            display: flex;
+            overflow-x: auto;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .related-spots-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Spot Card Styles */
+        .spot-card {
+            flex: 0 0 250px;
+            border-radius: 0.5rem;
+            height: 400px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .spot-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .spot-card-active {
+            border: 3px solid var(--primary-green) !important;
+            box-shadow: 0 0.5rem 1rem rgba(0, 128, 0, 0.2) !important;
+            background-color: var(--light-green);
+        }
+
+        .card-img-top-fixed {
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .spot-card:hover .card-img-top-fixed {
+            transform: scale(1.1);
+        }
+
+        .fixed-card-body {
+            height: 130px;
+            overflow-y: hidden;
+        }
+        
+        /* Main body animated title */
+        .animated-title {
+            opacity: 0; /* Start hidden for JS animation */
+            animation: none; /* JS will trigger the animation */
+        }
+        
+        /* About Spot Images - Start hidden for scroll-triggered animation */
+        .about-spot-img {
+            opacity: 0; /* Start hidden for scroll-triggered JS */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .about-spot-img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        /* Card Popup (will be controlled by jQuery) */
+        .card-popup {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(56, 123, 51, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            opacity: 0; /* Controlled by jQuery fadeIn/fadeOut */
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .card-popup h5 { font-weight: bold; margin-bottom: 10px; }
+        .card-popup p { text-align: center; padding: 0 15px; }
+        
+        /* Footer/Link Hover Styles */
+        .footer a:hover, .text-secondary:hover {
+            color: var(--primary-green) !important;
+            text-decoration: underline !important;
+        }
+        
+        @media (max-width: 576px) {
+            .spot-card {
+                flex: 0 0 80vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="page-loader" class="page-loader">
+        <div class="loader-content">
+            <div class="loader-logo">Spotted By Locals</div>
+            <div class="loader-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </div>
+    
+  <!-- Main Page Content -->
+    <div class="page-content" id="pageContent">
+        <div id="header"></div>
+
+        <div class="container my-4">
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <a href="#" class="text-secondary text-decoration-none transition-hover-link">
+                        <i class="fas fa-arrow-left me-2"></i> View all Colombo Coastline entries
+                    </a>
+                </div>
+
+                <div class="col-12">
+                    <div class="hero-banner rounded-3 mb-4">
+                        <h1 class="display-5 fw-bold bg-dark bg-opacity-50 p-2 rounded-3 animated-title">Mount Lavinia Beach</h1>
+                    </div>
+                </div>
+                
+                <div class="col-lg-8">
+                    
+                    <div class="card mb-4 local-guide-card border-0 shadow-sm">
+                        <div class="card-body d-flex align-items-center p-4">
+                            <img src="https://placehold.co/60x60/3498db/ffffff?text=S" class="rounded-circle me-3" alt="Shamali from Colombo">
+                            <div>
+                                <h5 class="card-title mb-1 fw-bold">Shamali from Colombo</h5>
+                                <p class="card-text text-muted mb-0">The best sunsets are here, where the city meets the ocean. Come and see the perfect evening light show...</p>
+                            </div>
+                            <i class="fas fa-chevron-right ms-auto text-muted"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-3 shadow-sm">
+                        <p class="text-muted small mb-1">Sep 28, 2025</p>
+                        <h2 class="h3 fw-bold mb-3 animated-title">Sunset and Seaside Dining</h2>
+                        <p class="text-primary-green fw-semibold">Colombo's favourite golden hour spot</p>
+
+                        <p>Mount Lavinia Beach is arguably the most popular strip of sand closest to Colombo, known for its vibrant atmosphere and beautiful sunsets. It's the perfect place to escape the hustle of the city for an evening of relaxation and good food.</p>
+
+                        <p>The beach is famous for its numerous **seaside restaurants and bars** that spill out onto the sand, offering fresh seafood and cold drinks. As the sun dips below the Indian Ocean horizon, the entire atmosphere becomes magical, making it a favorite for both locals and travelers.</p>
+
+                        <p>Dominating the northern end of the beach is the majestic **Mount Lavinia Hotel**, a former colonial governor's residence, which adds a touch of historical grandeur to the view. While the beach is busy, it retains a laid-back, festive charm, especially on weekends.</p>
+                        
+                        <hr>
+
+                        <div class="d-flex align-items-center flex-wrap pt-2">
+                            <span class="tag-badge"><i class="fas fa-umbrella-beach me-1"></i> beach</span>
+                            <span class="tag-badge"><i class="fas fa-cocktail me-1"></i> nightlife</span>
+                            <span class="tag-badge"><i class="fas fa-sun me-1"></i> sunset views</span>
+                            
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-lg-4 mt-4 mt-lg-0">
+
+                    <div class="card mb-4 border-0 shadow-sm sticky-lg-top" style="top: 1rem;">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold mb-3">About this spot</h5>
+                            <p class="mb-2"><i class="fas fa-map-marker-alt text-secondary me-2"></i> Mount Lavinia, Dehiwala-Mount Lavinia</p>
+                            <p class="mb-2"><i class="fas fa-clock text-secondary me-2"></i> All day/Evening for restaurants</p>
+                            <p class="mb-2"><i class="fas fa-tag text-secondary me-2"></i> Free Public Access</p>
+                            <p class="mb-2"><i class="fas fa-train text-secondary me-2"></i> Near Mount Lavinia Railway Station</p>
+
+                            <hr>
+                            
+                            <div class="row g-1 pt-2">
+                                <div class="col-6">
+                                    <img src="https://i.pinimg.com/1200x/1a/c6/e1/1ac6e173452d1f50e14b8062d290ff12.jpg" class="img-fluid rounded about-spot-img" alt="Seaside dining">
+                                </div>
+                                <div class="col-6">
+                                    <img src="https://i.pinimg.com/1200x/1f/14/46/1f14460943bf4f228c1192aa4fbbdf01.jpg" class="img-fluid rounded about-spot-img" alt="Mount Lavinia Hotel">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4 border-0 bg-light-green shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <h6 class="text-primary-green fw-bold mb-3">Spotted by Locals</h6>
+                            <p class="card-text small mb-3">Find your way with 78 Insider tips from our Local Spotters</p>
+                            <button class="btn btn-lg text-white" style="background-color: var(--primary-green);">Try our Colombo guide</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-12 mt-5">
+                    <h3 class="fw-bold text-center mb-4 animated-title">Discover all other hidden gems in Sri Lanka</h3>
+                    
+                    <div class="related-spots-scroll mb-5">
+                        
+                        <a href="galle-fort.html" class="text-decoration-none text-dark">
+                            <div class="card spot-card border-0 shadow-sm">
+                                <img src="https://do6raq9h04ex.cloudfront.net/sites/8/2021/07/galle-fort-1050x700-1.jpg" class="card-img-top card-img-top-fixed" alt="Galle Fort">
+                                <div class="card-body fixed-card-body">
+                                    <h6 class="card-title fw-bold mb-1">Galle Fort</h6>
+                                    <p class="card-text small text-muted">Stroll the ramparts of this ancient UNESCO World Heritage Site in the south.</p>
+                                    <p class="small text-primary-green mt-2 mb-0">Oct 2, 2025</p>
+                                </div>
+                                <div class="card-popup">
+                                    <h5>Galle Fort</h5>
+                                    <p>Explore this UNESCO World Heritage Site with its Dutch colonial architecture and seaside charm.</p>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="sigiriya.html" class="text-decoration-none text-dark">
+                            <div class="card spot-card border-0 shadow-sm">
+                                <img src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0f/ed/85/6b/um-palacio-no-topo-da.jpg?w=900&h=500&s=1" class="card-img-top card-img-top-fixed" alt="Sigiriya Rock">
+                                <div class="card-body fixed-card-body">
+                                    <h6 class="card-title fw-bold mb-1">Sigiriya Rock Fortress</h6>
+                                    <p class="card-text small text-muted">Climb this ancient fortress offering breathtaking views of the Cultural Triangle.</p>
+                                    <p class="small text-primary-green mt-2 mb-0">Sep 18, 2025</p>
+                                </div>
+                                <div class="card-popup">
+                                    <h5>Sigiriya Rock Fortress</h5>
+                                    <p>Discover this ancient rock fortress with its stunning frescoes and panoramic views.</p>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="tea-trails.html" class="text-decoration-none text-dark">
+                            <div class="card spot-card border-0 shadow-sm">
+                                <img src="https://i.pinimg.com/1200x/8e/7f/5f/8e7f5f24b64b490a9733737e53ab9f5d.jpg" class="card-img-top card-img-top-fixed" alt="Tea Trails">
+                                <div class="card-body fixed-card-body">
+                                    <h6 class="card-title fw-bold mb-1">Ceylon Tea Trails</h6>
+                                    <p class="card-text small text-muted">Experience high-altitude luxury tea culture amongst the rolling hills of Hatton.</p>
+                                    <p class="small text-primary-green mt-2 mb-0">Sep 16, 2025</p>
+                                </div>
+                                <div class="card-popup">
+                                    <h5>Ceylon Tea Trails</h5>
+                                    <p>Immerse yourself in the luxury of colonial bungalows surrounded by lush tea plantations.</p>
+                                </div>
+                            </div>
+                        </a>
+                        
+                        <a href="dambulla-cave.html" class="text-decoration-none text-dark">
+                            <div class="card spot-card border-0 shadow-sm">
+                                <img src="https://lh3.googleusercontent.com/gps-cs-s/AC9h4nrt-pMdgWb9BqYRoEOM5z4niHRdG-Ewix8KReZChw1reHAJ6vD6QB6GBHt5rmG4c-tVCRbZ1pHQrpmyAw7R3_f7d4rnKxvrshyimdkYJL9otCREf8hDYEVgamd077SyBUrO1S1W=s680-w680-h510-rw" class="card-img-top card-img-top-fixed" alt="Dambulla Cave Temple">
+                                <div class="card-body fixed-card-body">
+                                    <h6 class="card-title fw-bold mb-1">Dambulla Cave Temple</h6>
+                                    <p class="card-text small text-muted">A magnificent complex of ancient Buddhist cave temples and murals.</p>
+                                    <p class="small text-primary-green mt-2 mb-0">Sep 3, 2025</p>
+                                </div>
+                                <div class="card-popup">
+                                    <h5>Dambulla Cave Temple</h5>
+                                    <p>Marvel at the ancient Buddhist cave temples with their impressive statues and murals.</p>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="mount-lavinia.html" class="text-decoration-none text-dark">
+                            <div class="card spot-card border-0 shadow-sm spot-card-active">
+                                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSChLAhPM6GXxV66cjrCL5XNwpJj_QRcLYzGYrWNSBzqrhBnnZyJE90OcQT_EWvbdQ0O84&usqp=CAU" class="card-img-top card-img-top-fixed" alt="Mount Lavinia Beach">
+                                <div class="card-body fixed-card-body">
+                                    <h6 class="card-title fw-bold mb-1">Mount Lavinia Beach</h6>
+                                    <p class="card-text small text-muted">The perfect sunset spot near Colombo with seaside dining and clear ocean views.</p>
+                                    <p class="small text-primary-green mt-2 mb-0">Sep 28, 2025</p>
+                                </div>
+                                <div class="card-popup">
+                                    <h5>Mount Lavinia Beach</h5>
+                                    <p>Enjoy stunning sunsets and seaside dining at this popular beach near Colombo.</p>
+                                </div>
+                            </div>
+                        </a>
+
+                    </div>
+                    
+                    <div class="text-center mb-5">
+                        <button class="btn btn-outline-secondary px-5">View all Sri Lankan spots</button>
+                    </div>
+                </div>
+                
+            </div>
+
+            <div id="footer"></div>
+        </div>
+
+        
+    </div> <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    
+    <script>
+        // --- HELPER FUNCTION ---
+        // Checks if an element is visible in the user's current viewport.
+        function isElementInViewport(el) {
+            const rect = el.getBoundingClientRect();
+            return (
+                rect.top >= 0 &&
+                rect.left >= 0 &&
+                rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
+                rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+            );
+        }
+
+        $(document).ready(function() {
+            
+            // --- 1. PAGE LOADER LOGIC (The Green Screen) ---
+            // Fade out the preloader once all assets (images, etc.) are loaded
+            $(window).on('load', function() {
+                $('#page-loader').addClass('fade-out');
+            });
+            
+            // --- 2. SCROLL ANIMATION LOGIC (about-spot-img) ---
+            // Function to handle scroll-triggered animations (about-spot-img)
+            function checkAnimations() {
+                $('.about-spot-img').each(function() {
+                    // Check if the image has already been animated
+                    if (!$(this).hasClass('animate-fadeIn')) {
+                        // Check if the element is currently visible in the viewport
+                        // The '50' is a slight offset for earlier activation
+                        if ($(this).offset().top < $(window).scrollTop() + $(window).height() - 50) {
+                            $(this).addClass('animate-fadeIn');
+                        }
+                    }
+                });
+            }
+
+            // Initial check and check on scroll/resize
+            checkAnimations();
+            $(window).on('scroll resize', checkAnimations);
+
+            // --- 3. SPOT CARD HOVER EFFECT ---
+            // Use jQuery's .animate() for the card-popup opacity
+            $('.spot-card').hover(
+                function() {
+                    $(this).find('.card-popup').stop().animate({ opacity: 1 }, 300);
+                },
+                function() {
+                    $(this).find('.card-popup').stop().animate({ opacity: 0 }, 300);
+                }
+            );
+            
+            // --- 4. SMOOTH HORIZONTAL SCROLL ---
+            // Uses jQuery animate for a smoother feel than the default browser scroll
+            $('.related-spots-scroll').on('wheel', function(e) {
+                e.preventDefault();
+                // Scroll in larger increments (deltaY * 2) for smoother feel
+                $(this).animate({ scrollLeft: $(this).scrollLeft() + e.originalEvent.deltaY * 2 }, 150);
+            });
+            
+            // --- 5. BUTTON CLICK ANIMATION (PULSE) ---
+            $('button').on('click', function() {
+                const $this = $(this);
+                // Ensure a quick press doesn't break the animation class removal
+                $this.removeClass('animate-pulse').addClass('animate-pulse');
+                
+                setTimeout(() => {
+                    $this.removeClass('animate-pulse');
+                }, 500); // Matches the CSS animation duration
+            });
+            
+            // --- 6. INITIAL ANIMATED-TITLE ANIMATION ---
+            // This now uses the CSS `fadeInUp` animation defined in the first snippet's CSS.
+            $('.animated-title').each(function(index) {
+                // Apply the CSS animation class after a delay for a staggered effect
+                $(this).css('animation-delay', (index * 0.1) + 's').css('opacity', 0).css('animation', 'fadeInUp 0.8s forwards');
+            });
+        });
+        $(function () {
+  $("#header").load("/components/header.html", () => fadeInSection("#header"));
+  $("#footer").load("/components/footer.html", () => fadeInSection("#footer"));});
+    </script>
+</body>
+</html>

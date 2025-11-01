@@ -1,0 +1,143 @@
+/* Full-page layout */
+body {
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  font-family: "Poppins", sans-serif;
+}
+
+/* Background slideshow */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  animation: slideshow 20s infinite ease-in-out;
+  z-index: -1;
+  filter: brightness(0.6);
+}
+
+/* Slideshow animation (change image paths to yours) */
+@keyframes slideshow {
+  0% { background-image: url("../images/back.jpg"); }
+  25% { background-image: url("../images/back2.jpg"); }
+  50% { background-image: url("../images/back3.jpg"); }
+  75% { background-image: url("../images/back4.jpg"); }
+  100% { background-image: url("../images/back.jpg"); }
+}
+
+/* Form container (center card) */
+.center-panel {
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  padding: 32px;
+  max-width: 700px;
+  width: 90%;
+  animation: fadeIn 0.6s ease;
+}
+
+/* Headings */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1rem;
+  color: #173e45;
+}
+
+/* Step badge */
+.step-badge {
+  margin-left: auto;
+  background: #eef6f7;
+  color: #173e45;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Progress bar */
+.title-progress {
+  height: 4px;
+  background: #e9eef0;
+  border-radius: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.title-progress .bar {
+  height: 100%;
+  background: #1f6075;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+/* Steps */
+.form-step {
+  display: none;
+}
+.form-step.active {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+/* Fade animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Inputs */
+.form-control {
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid #e6e9eb;
+  box-shadow: none;
+}
+
+.form-label {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #233;
+}
+
+.invalid-feedback {
+  display: block;
+}
+
+/* Range input */
+.range-wrap { padding: 18px 0 8px; }
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  color: #233;
+}
+input[type="range"] { width: 100%; }
+
+/* Buttons */
+.step-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .center-panel {
+    margin: 18px;
+    padding: 24px;
+	  color: #233;
+  }
+}
